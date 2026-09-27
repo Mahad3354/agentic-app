@@ -10,3 +10,4 @@ response = chat.send_message("Say 'API connection successful!'")
 
 print("\n=== Google AI Response ===")
 print(response.text)
+print("END")
