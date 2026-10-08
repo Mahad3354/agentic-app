@@ -1,13 +1,20 @@
-
-
+import os
+from pathlib import Path
+from dotenv import load_dotenv
 from google import genai
 
-client = genai.Client(api_key="AQ.Ab8RN6JWAn-iO187z6nEer0RmkyO8mQWaLC93903fUreN9M78w")
+env_path = Path(__file__).parent / ".env"
+print("Looking for:", env_path)
+print("File exists:", env_path.exists())
 
+load_dotenv(env_path)
+key = os.getenv("GEMINI_API_KEY")
+print("Key loaded:", bool(key))
 
-chat = client.chats.create(model='gemini-3.5-flash')
+if not key:
+    raise SystemExit("Stopping: no key found. Fix the .env file first.")
+
+client = genai.Client(api_key=key)
+chat = client.chats.create(model="gemini-2.5-flash")
 response = chat.send_message("Say 'API connection successful!'")
-
-print("\n=== Google AI Response ===")
 print(response.text)
-print("END")
