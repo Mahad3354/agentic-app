@@ -2,7 +2,7 @@
 
 import pytest
 
-from conftest import make_text
+from chunking_helpers import make_text
 from text_chunking.chunker import (
     MAX_CHARS,
     MIN_CHARS,

@@ -13,7 +13,6 @@ import math
 import re
 from typing import Optional, Sequence
 
-import httpx
 from google import genai
 from google.genai import types
 
@@ -42,13 +41,22 @@ def _retry_after(exc: Exception) -> Optional[float]:
     return float(match.group(1)) if match else None
 
 
+def _type_names(exc: Exception) -> set:
+    return {cls.__name__ for cls in type(exc).__mro__}
+
+
 def to_api_error(exc: Exception, secrets: Sequence[str] = ()) -> GeminiApiError:
-    """Translate any SDK / httpx exception into a readable GeminiApiError."""
+    """Translate any SDK / HTTP-library exception into a readable GeminiApiError.
+
+    Timeouts and network errors are recognised by class name, so this works with
+    httpx (google-genai 1.x/2.x) and httpx2 (google-genai 3.x) alike.
+    """
     if isinstance(exc, GeminiApiError):
         return exc
-    if isinstance(exc, (httpx.TimeoutException, TimeoutError)):
+    names = _type_names(exc)
+    if isinstance(exc, TimeoutError) or "TimeoutException" in names:
         return TransientApiError("Request to the Gemini API timed out")
-    if isinstance(exc, httpx.TransportError):
+    if "TransportError" in names:
         return GeminiApiError("Could not reach the Gemini API. Check your internet connection.")
 
     code = getattr(exc, "code", None)

@@ -2,7 +2,10 @@
 
 import math
 
-import httpx
+try:  # google-genai 3.x uses httpx2; older versions use httpx
+    import httpx2 as httpx
+except ImportError:
+    import httpx
 import pytest
 from google.genai import errors
 

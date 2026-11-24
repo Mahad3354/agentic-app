@@ -1,73 +1,63 @@
-"""SUBTASK 3 - Error boundary: every failure becomes one friendly line.
+"""Subtask 3 tests - every failure becomes one friendly line."""
 
-friendly_error(exc) never raises and never returns a stack trace or an API key.
-It recognises errors by status code / type name / message, so it works for:
-  - raw google-genai errors       (ClientError with code 429, ...)
-  - Story 3 errors                (TransientApiError, GeminiApiError, EmbeddingError, ConfigError)
-  - Story 4 errors                (RetrievalError, VectorStoreError)
-  - httpx / built-in timeouts and network drops
-"""
+try:  # google-genai 3.x uses httpx2; older versions use httpx
+    import httpx2 as httpx
+except ImportError:
+    import httpx
+import pytest
+from google.genai import errors
 
-from __future__ import annotations
-
-import logging
-import re
-
-logger = logging.getLogger("qa_cli")
-
-RATE_LIMIT_MESSAGE = "Rate limit reached, please wait and try again."
-TIMEOUT_MESSAGE = "The request timed out. Please check your connection and try again."
-NETWORK_MESSAGE = "Could not reach the Gemini API. Please check your internet connection and try again."
-GENERIC_MESSAGE = "Something went wrong while answering. Please try again."
-
-# Errors from our own stories already carry a clean, readable message.
-READABLE_ERRORS = {
-    "GenerationError",
-    "GeminiApiError",
-    "TransientApiError",
-    "EmbeddingError",
-    "ConfigError",
-    "RetrievalError",
-    "VectorStoreError",
-}
-_KEY = re.compile(r"AIza[0-9A-Za-z_\-]{20,}")
+from fakes_qa import rate_limit_error
+from qa_cli.errors import (
+    GENERIC_MESSAGE,
+    NETWORK_MESSAGE,
+    RATE_LIMIT_MESSAGE,
+    TIMEOUT_MESSAGE,
+    friendly_error,
+)
 
 
-def _text(exc: BaseException) -> str:
-    return _KEY.sub("****", str(exc))
+# Same names as the Story 3 / 4 classes: errors.py recognises them by name.
+class TransientApiError(Exception): ...
+class EmbeddingError(Exception): ...
+class RetrievalError(Exception): ...
+class VectorStoreError(Exception): ...
+class ConfigError(Exception): ...
 
 
-def _type_names(exc: BaseException) -> set[str]:
-    return {cls.__name__ for cls in type(exc).__mro__}
+@pytest.mark.parametrize("exc", [
+    rate_limit_error(),                                                     # raw SDK 429 (generation)
+    TransientApiError("Gemini API rate limit reached (429)"),              # Story 3
+    RetrievalError("Gemini API rate limit reached (429). Still failing after 3 retries."),  # Story 4 query
+    Exception("RESOURCE_EXHAUSTED: quota exceeded"),
+])
+def test_quota_errors_give_the_rate_limit_message(exc):
+    assert friendly_error(exc) == RATE_LIMIT_MESSAGE == "Rate limit reached, please wait and try again."
 
 
-def is_rate_limit(exc: BaseException) -> bool:
-    if getattr(exc, "code", None) == 429 or getattr(exc, "status_code", None) == 429:
-        return True
-    text = _text(exc).lower()
-    return any(s in text for s in ("429", "rate limit", "resource_exhausted", "resource exhausted", "quota"))
+@pytest.mark.parametrize("exc", [httpx.ReadTimeout("read"), TimeoutError(), TransientApiError("Request to the Gemini API timed out")])
+def test_timeouts(exc):
+    assert friendly_error(exc) == TIMEOUT_MESSAGE
 
 
-def is_timeout(exc: BaseException) -> bool:
-    names = _type_names(exc)
-    return bool(names & {"TimeoutError", "TimeoutException"}) or "timed out" in _text(exc).lower()
+@pytest.mark.parametrize("exc", [httpx.ConnectError("no route"), EmbeddingError("Could not reach the Gemini API. Check your internet connection.")])
+def test_network_drops(exc):
+    assert friendly_error(exc) == NETWORK_MESSAGE
 
 
-def is_network(exc: BaseException) -> bool:
-    return "TransportError" in _type_names(exc) or "could not reach" in _text(exc).lower()
+@pytest.mark.parametrize("exc", [
+    VectorStoreError("No saved index in data/vector_store/x. Build it first."),
+    ConfigError("GEMINI_API_KEY is not set."),
+])
+def test_readable_story_errors_keep_their_message(exc):
+    assert friendly_error(exc) == f"Error: {exc}"
 
 
-def friendly_error(exc: BaseException) -> str:
-    """One line for the user. Order matters: the specific cases win."""
-    if is_rate_limit(exc):
-        message = RATE_LIMIT_MESSAGE
-    elif is_timeout(exc):
-        message = TIMEOUT_MESSAGE
-    elif is_network(exc):
-        message = NETWORK_MESSAGE
-    elif _type_names(exc) & READABLE_ERRORS:
-        message = f"Error: {_text(exc)}"
-    else:
-        message = GENERIC_MESSAGE
-    logger.debug("handled %s: %s", type(exc).__name__, _text(exc))
-    return message
+def test_unknown_errors_are_generic_not_a_traceback():
+    assert friendly_error(KeyError("internal")) == GENERIC_MESSAGE
+    assert friendly_error(errors.ClientError(400, {"error": {"code": 400, "message": "bad", "status": "INVALID"}})) == GENERIC_MESSAGE
+
+
+def test_key_is_never_shown():
+    msg = friendly_error(ConfigError("bad key AIzaSyTESTONLY0000000000000000000abcd"))
+    assert "AIza" not in msg and "****" in msg

@@ -138,7 +138,7 @@ class RedactingFilter(logging.Filter):
 
 
 # Our logger plus the HTTP / SDK loggers that could ever print request details.
-REDACTED_LOGGERS = ("gemini_embeddings", "google_genai", "httpx", "httpcore")
+REDACTED_LOGGERS = ("gemini_embeddings", "google_genai", "httpx", "httpx2", "httpcore")
 _installed: set = set()
 
 

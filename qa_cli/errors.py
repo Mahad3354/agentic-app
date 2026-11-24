@@ -5,7 +5,7 @@ It recognises errors by status code / type name / message, so it works for:
   - raw google-genai errors       (ClientError with code 429, ...)
   - Story 3 errors                (TransientApiError, GeminiApiError, EmbeddingError, ConfigError)
   - Story 4 errors                (RetrievalError, VectorStoreError)
-  - httpx / built-in timeouts and network drops
+  - httpx / httpx2 / built-in timeouts and network drops
 """
 
 from __future__ import annotations
