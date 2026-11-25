@@ -1,4 +1,4 @@
-"""Subtask 1 tests - RetrieverAgent: top-3 across all documents, result format, one API call.updated"""
+"""Subtask 1 tests - RetrieverAgent: top-3 across all documents, result format, one API call."""
 
 import inspect
 
