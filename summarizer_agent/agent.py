@@ -14,7 +14,6 @@ FINAL = (
     "Write a 150-250 word summary "
     "with a short overview and bullet key points."
 )
-
 RATE_MESSAGE = (
     "Gemini is temporarily rate limited. "
     "Please try again later."
