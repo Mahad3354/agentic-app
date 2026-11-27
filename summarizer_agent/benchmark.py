@@ -1,13 +1,37 @@
-import os
+import argparse
+import tempfile
+import time
+from .agent import SummarizerAgent, RATE_MESSAGE
+from .gemini import make_generator
 
-def make_generator():
-    from google import genai
-    from google.genai import types
-    key = os.environ.get('GEMINI_API_KEY') or os.environ.get('GOOGLE_API_KEY')
-    if not key:
-        raise RuntimeError('Set GEMINI_API_KEY before running the live API.')
-    client = genai.Client(api_key=key, http_options=types.HttpOptions(timeout=20000, retry_options=types.HttpRetryOptions(attempts=1)))
-    model = os.environ.get('GEMINI_MODEL', 'gemini-2.5-flash')
-    def generate(prompt):
-        return client.models.generate_content(model=model, contents=prompt).text
-    return generate
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument('pdf')
+    args = p.parse_args()
+    from pypdf import PdfReader
+    pages = PdfReader(args.pdf).pages
+    if len(pages) != 20:
+        p.error('Provide a PDF with exactly 20 pages.')
+    start = time.perf_counter()
+    chunks = [page.extract_text() or '' for page in pages]
+    if not any(t.strip() for t in chunks):
+        p.error('PDF contains no extractable text.')
+    generator = make_generator()
+    calls = 0
+    def counted(prompt):
+        nonlocal calls
+        calls += 1
+        return generator(prompt)
+    with tempfile.TemporaryDirectory() as cache:
+        agent = SummarizerAgent(counted, cache_dir=cache)
+        summary = agent.summarize_document(args.pdf, chunks)
+    elapsed = time.perf_counter() - start
+    words = len(summary.split())
+    passed = elapsed <= 20 and 0 < calls <= 5 and 150 <= words <= 250 and summary != RATE_MESSAGE
+    print(summary)
+    print(f'Pages: 20 | Time: {elapsed:.2f}s | API calls: {calls} | Words: {words}')
+    print('PASS' if passed else 'FAIL')
+    return 0 if passed else 1
+
+if __name__ == '__main__':
+    raise SystemExit(main())

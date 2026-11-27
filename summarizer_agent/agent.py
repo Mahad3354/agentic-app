@@ -12,8 +12,10 @@ GROUND = (
 )
 
 FINAL = (
-    "Write a 150-250 word summary "
-    "with a short overview and bullet key points."
+    "Write a summary of about 200 words. It must be between 150 and 250 words "
+    "in total and never longer than 250 words. Use a short overview paragraph "
+    "followed by 4 to 5 concise bullet key points. Do not add notes, "
+    "preamble, or closing remarks."
 )
 RATE_MESSAGE = (
     "Gemini is temporarily rate limited. "
