@@ -1,0 +1,57 @@
+import streamlit as st
+from dotenv import load_dotenv
+import os
+from document_registry import DemoIndex, validate_uploads
+
+
+def main():
+    load_dotenv()
+    # Read configuration without displaying or logging credentials.
+    api_key = os.getenv('GOOGLE_API_KEY') or os.getenv('GEMINI_API_KEY')
+    st.set_page_config(page_title='Student Document Hub', page_icon='📚')
+    st.title('Student Document Hub')
+    st.caption('Upload up to 3 PDFs, each with a maximum of 20 pages.')
+    if 'document_backend' not in st.session_state:
+        # Replace with the Story 2.1 adapter when its interface is available.
+        st.session_state.document_backend = DemoIndex()
+    backend = st.session_state.document_backend
+    st.info('Demo mode: documents are indexed locally for this session.')
+    files = st.file_uploader('Upload PDF documents', accept_multiple_files=True)
+    documents = []
+    valid = True
+    if files:
+        try:
+            documents = validate_uploads(files)
+        except ValueError as exc:
+            st.warning(str(exc))
+            valid = False
+    if st.button('Ingest', disabled=not files or not valid):
+        progress = st.progress(0)
+        successes = 0
+        for i, document in enumerate(documents):
+            try:
+                backend.ingest(document)
+                successes += 1
+            except Exception:
+                st.error('A document could not be ingested. Please try again.')
+            progress.progress((i+1)/len(documents))
+        if successes:
+            st.success(f'Ingested {successes} document(s).')
+    with st.sidebar:
+        st.header('Ingested documents')
+        registry = backend.list_documents()
+        if not registry:
+            st.caption('No documents yet.')
+        for doc_id, info in registry.items():
+            st.write(info['name'])
+            st.caption(f"Pages: {info['pages']} | Chunks: {info['chunks']}")
+            if st.button('Remove', key=f'remove_{doc_id}'):
+                try:
+                    backend.remove(doc_id)
+                except Exception:
+                    st.error('Could not remove the document. Please try again.')
+                else:
+                    st.rerun()
+
+if __name__ == '__main__':
+    main()
