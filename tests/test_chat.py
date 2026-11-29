@@ -67,3 +67,21 @@ def test_summary():
 def test_secret_not_rendered():
     s,r,g,_=setup_service();g.side_effect=RuntimeError('private-key-example')
     assert s.ask('UDP').text==ERROR
+
+def test_summary_agent_rate_message():
+    from summarizer_agent.agent import RATE_MESSAGE
+    s,r,g,m=setup_service()
+    m.return_value=RATE_MESSAGE
+    reply=s.summary('a')
+    assert reply.text==RATE and reply.status=='rate_limit'
+
+def test_summary_mentioning_rate_limit_is_not_error():
+    s,r,g,m=setup_service()
+    m.return_value='The lab explains how a server is rate limited by a token bucket.'
+    assert s.summary('a').status=='ok'
+
+def test_unrelated_with_matching_word_uses_model_fallback():
+    s,r,g,_=setup_service()
+    g.return_value=json.dumps({'answer':FALLBACK,'source_ids':[]})
+    reply=s.ask('Is UDP used for baking cakes?')
+    assert reply.text==FALLBACK and reply.status=='not_found'

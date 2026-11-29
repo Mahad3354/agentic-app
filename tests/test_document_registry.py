@@ -16,6 +16,7 @@ def upload(name='notes.pdf', pages=1):
     file.getvalue.return_value = stream.getvalue()
     return file
 
+
 def test_max_files():
     with pytest.raises(ValueError, match='maximum of 3'):
         validate_uploads([upload()]*4)

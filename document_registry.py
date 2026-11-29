@@ -10,6 +10,7 @@ class Document:
     name: str
     pages: int
     chunks: tuple[str, ...]
+    chunk_pages: tuple[int, ...] = ()
 
 
 def validate_uploads(files):
@@ -29,16 +30,17 @@ def validate_uploads(files):
                 raise ValueError('PDF exceeds the 20-page limit.')
             if not count:
                 raise ValueError('PDF has no pages.')
-            chunks = tuple(text[i:i+1000] for page in reader.pages
-                           for text in [(page.extract_text() or '').strip()]
-                           for i in range(0, len(text), 1000))
+            records = [(text[i:i+1000], number) for number, page in enumerate(reader.pages, 1)
+                       for text in [(page.extract_text() or '').strip()]
+                       for i in range(0, len(text), 1000)]
+            chunks = tuple(text for text, _ in records)
             if not chunks:
                 raise ValueError('No extractable text. Use a text-based PDF.')
         except ValueError as exc:
             raise ValueError(f'{file.name}: {exc}') from None
         except Exception:
             raise ValueError(f'{file.name}: unreadable PDF.') from None
-        documents.append(Document(sha256(data).hexdigest(), file.name, count, chunks))
+        documents.append(Document(sha256(data).hexdigest(), file.name, count, chunks, tuple(page for _, page in records)))
     return documents
 
 class DemoIndex:
@@ -46,13 +48,16 @@ class DemoIndex:
     def __init__(self):
         self.manifest = {}
         self.index = {}
+        self.documents = {}
 
     def ingest(self, document):
+        self.documents[document.id] = document
         self.index[document.id] = document.chunks
         self.manifest[document.id] = {'name': document.name, 'pages': document.pages,
                                       'chunks': len(document.chunks)}
 
     def remove(self, document_id):
+        self.documents.pop(document_id, None)
         self.index.pop(document_id, None)
         self.manifest.pop(document_id, None)
 

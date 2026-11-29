@@ -57,6 +57,11 @@ def main():
 
     st.divider()
     st.header('Chat with your documents')
+    # Page-level banner: stays visible after a rate-limit error until the next successful reply.
+    banner = st.empty()
+    if st.session_state.get('rate_limited'):
+        banner.warning('⚠️ The Gemini API rate limit was reached. Wait a minute, then try again. '
+                       'Your chat history and documents are kept.')
     registry = backend.list_documents()
     selected = st.selectbox('Document scope', [None, *registry],
                             format_func=lambda d: 'All documents' if d is None else registry[d]['name'])
@@ -81,6 +86,12 @@ def main():
         with st.spinner('Working on your documents...'):
             reply = operation()
         history.append(('assistant', reply.text, reply.sources, reply.status))
+        st.session_state.rate_limited = reply.status == 'rate_limit'
+        if st.session_state.rate_limited:
+            banner.warning('⚠️ The Gemini API rate limit was reached. Wait a minute, then try again. '
+                           'Your chat history and documents are kept.')
+        else:
+            banner.empty()
         render(*history[-1])
         st.caption(f'Response time: {perf_counter()-start:.2f}s')
     for entry in st.session_state.chat_history:

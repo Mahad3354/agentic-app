@@ -1,0 +1,7 @@
+This assignment covers the creation, rigging, skinning, and test animation of a simple 3D character named "Bob," built using basic geometric shapes and a single mesh object to evaluate performance and suggest improvements.
+
+* Character "Bob" consists of 2,576 vertices and 2,608 faces, modelled in a T-pose using basic shapes like a box body and sphere head.
+* The armature contains 14 bones structured in a parent-child Forward Kinematics (FK) hierarchy, utilizing standard ".L" and ".R" naming conventions.
+* Skin weighting ensures smooth blending at the elbows, knees, and waist, with all vertex weights successfully summing to 1.0.
+* A 5-second test animation (120 frames at 24 fps) successfully demonstrates Bob lifting his right arm and waving.
+* The rig provides fast real-time performance (0.2 ms per frame), but exhibits weaknesses such as volume loss during extreme bends, shoulder intersection, and a lack of Inverse Kinematics (IK) and joint limits.

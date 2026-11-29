@@ -2,6 +2,7 @@
 import json
 import re
 from dataclasses import dataclass
+from summarizer_agent.agent import RATE_MESSAGE
 
 FALLBACK = 'answer not found in your documents'
 RATE = 'API rate limit reached. Please try again later.'
@@ -53,7 +54,9 @@ class ChatService:
             return Reply('Select a specific document first.', status='error')
         try:
             result = self.summarize(doc_id)
-            if 'rate limited' in result.lower():
+            # The agent returns RATE_MESSAGE instead of raising on 429. Compare exactly so a
+            # summary of a document that merely mentions "rate limited" is not misreported.
+            if result.strip() == RATE_MESSAGE:
                 return Reply(RATE, status='rate_limit')
             return Reply(result)
         except Exception as exc:

@@ -1,6 +1,6 @@
 """Local demonstration adapter, not the production RetrieverAgent/vector index."""
 import re
-from summarizer_agent import SummarizerAgent
+from summarizer_agent.agent import SummarizerAgent
 from summarizer_agent.gemini import make_generator
 from chat_service import ChatService
 
