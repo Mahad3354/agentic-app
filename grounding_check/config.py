@@ -1,5 +1,5 @@
 """SUBTASK 1a - Config toggle (save free-tier quota) and the grounding output schema.
-
+ updated
 .env settings (all optional):
     GROUNDING_CHECK=on        on | off        off: answers are shown as "Not checked", 0 extra calls
     GROUNDING_GEMINI=uncertain                always | uncertain | off

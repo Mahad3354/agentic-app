@@ -1,5 +1,5 @@
 """SUBTASK 1b - Local similarity pre-check (no API call).
-
+ updated
 Every sentence of the answer is compared with every retrieved chunk: the share of
 the sentence's content words that appear in the chunk. The best chunk gives the
 sentence's page. Coverage = supported sentences / checked sentences.
