@@ -72,7 +72,7 @@ class FakeSdk:
 
 
 SETTINGS = SimpleNamespace(api_key="AIzaSyTESTONLY0000000000000000000abcd",
-                           generation_model="gemini-2.5-flash-lite", timeout_seconds=30)
+                           generation_model="gemini-3.5-flash-lite", timeout_seconds=30)
 
 
 def test_gemini_generator_sends_system_prompt_low_temperature_and_model():
@@ -80,7 +80,7 @@ def test_gemini_generator_sends_system_prompt_low_temperature_and_model():
     generate = gemini_generator(SETTINGS, sdk_client=sdk)
     assert generate(SYSTEM_PROMPT, "Context...\n\nQuestion: q") == "Answer [Page 2]."
     req = sdk.requests[0]
-    assert req["model"] == "gemini-2.5-flash-lite"
+    assert req["model"] == "gemini-3.5-flash-lite"
     assert req["config"].system_instruction == SYSTEM_PROMPT
     assert req["config"].temperature <= 0.3 and req["config"].max_output_tokens >= 256
     assert req["contents"].endswith("Question: q")

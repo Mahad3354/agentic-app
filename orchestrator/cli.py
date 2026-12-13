@@ -30,12 +30,10 @@ def format_turn(result: TurnResult, show_agent: bool = True) -> list[str]:
     if result.sources:
         lines.append("Sources: " + ", ".join(f"{s['document_name']} p.{s['page_number']}" for s in result.sources))
     if result.grounding is not None:
-        g = result.grounding
-        lines.append(f"Grounding check: {'grounded' if g.get('grounded') else 'NOT fully grounded'}"
-                     + (f" (score {g['score']})" if "score" in g else ""))
+        from grounding_check import status_line
+        lines.append("Grounding: " + status_line(result.grounding, result.sources))
     lines.append(f"({result.gemini_calls} Gemini call(s), {result.total_ms / 1000:.1f} s)")
     return lines
-
 
 def main(argv: Optional[Sequence[str]] = None, orchestrator: Optional[Orchestrator] = None,
          input_fn: Callable[[str], str] = input) -> int:

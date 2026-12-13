@@ -20,7 +20,7 @@ from dotenv import dotenv_values, find_dotenv
 logger = logging.getLogger("gemini_embeddings")
 
 DEFAULT_EMBEDDING_MODEL = "gemini-embedding-001"  # one vector per text, so batching works
-DEFAULT_GENERATION_MODEL = "gemini-2.5-flash-lite"  # cheapest free-tier text model
+DEFAULT_GENERATION_MODEL = "gemini-3.5-flash-lite"  # cheapest free-tier text model
 DEFAULT_EMBEDDING_DIM = 768  # model supports 128-3072; 768 keeps the cache small
 DEFAULT_BATCH_SIZE = 16  # story: 10-20 chunks per request
 DEFAULT_TIMEOUT_SECONDS = 30.0
