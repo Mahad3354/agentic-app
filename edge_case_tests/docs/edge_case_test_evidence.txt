@@ -1,0 +1,26 @@
+SCRUM-55 Edge-case test suite - test evidence
+Generated 2026-12-13 in the sandbox (Python 3.13.18). Gemini is MOCKED: no API calls, no quota.
+
+edge_case_tests/test_edge_queries_api.py::test_08_unrelated_question PASSED
+edge_case_tests/test_edge_queries_api.py::test_09_empty_question[] PASSED
+edge_case_tests/test_edge_queries_api.py::test_09_empty_question[   ] PASSED
+edge_case_tests/test_edge_queries_api.py::test_09_empty_question[\n\t] PASSED
+edge_case_tests/test_edge_queries_api.py::test_10_missing_api_key PASSED
+edge_case_tests/test_edge_queries_api.py::test_11_rate_limit_429 PASSED
+edge_case_tests/test_edge_queries_api.py::test_12_malformed_quiz_json[this is not JSON at all] PASSED
+edge_case_tests/test_edge_queries_api.py::test_12_malformed_quiz_json[{"questions": "oops"}] PASSED
+edge_case_tests/test_edge_queries_api.py::test_12_malformed_quiz_json[```json\n{"quest] PASSED
+edge_case_tests/test_edge_queries_api.py::test_12_malformed_quiz_json[{"something_else": []}] PASSED
+edge_case_tests/test_edge_queries_api.py::test_12b_malformed_quiz_recovers_on_retry PASSED
+edge_case_tests/test_edge_queries_api.py::test_12c_questions_with_wrong_option_count_are_dropped PASSED
+edge_case_tests/test_edge_uploads.py::test_01_empty_pdf PASSED
+edge_case_tests/test_edge_uploads.py::test_02_scanned_pdf_without_text PASSED
+edge_case_tests/test_edge_uploads.py::test_03_corrupted_pdf PASSED
+edge_case_tests/test_edge_uploads.py::test_04_non_pdf_upload[notes.txt-just my notes] PASSED
+edge_case_tests/test_edge_uploads.py::test_04_non_pdf_upload[slides.pdf-PK\x03\x04 this is really a .pptx/.docx zip] PASSED
+edge_case_tests/test_edge_uploads.py::test_05_more_than_3_files PASSED
+edge_case_tests/test_edge_uploads.py::test_06_duplicate_upload PASSED
+edge_case_tests/test_edge_uploads.py::test_07_document_too_short_for_a_quiz PASSED
+============================== 20 passed in 0.75s ==============================
+
+Whole repo: 633 passed, 8 skipped
