@@ -8,3 +8,7 @@ venv/
 .cache/
 data/
 .idea/
+.cache/
+logs/
+.gitignore
+.gitignore
